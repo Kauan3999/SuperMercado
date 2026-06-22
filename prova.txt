@@ -1,0 +1,94 @@
+CREATE SCHEMA Supermercado CHARACTER set utf8mb4 collate utf8mb4_general_ci; 
+USE Supermercado; 
+
+CREATE TABLE Produtos ( 
+    ID INT PRIMARY KEY AUTO_INCREMENT, 
+    nome_produto varchar(45), 
+    quantidade int, 
+    validade varchar(45), 
+    fabricante varchar(45), 
+    preco DECIMAL(10,2) 
+); 
+
+CREATE TABLE funcionario ( 
+    id int primary key auto_increment, 
+    nome varchar(45), 
+    setor varchar(45) 
+); 
+
+CREATE TABLE vendas ( 
+    id INT AUTO_INCREMENT PRIMARY KEY, 
+    produto_id INT NOT NULL, 
+    quantidade INT NOT NULL, 
+    valor_total DECIMAL(10,2) NOT NULL, 
+    data_venda TIMESTAMP DEFAULT CURRENT_TIMESTAMP 
+); 
+
+INSERT INTO funcionario (id, nome, setor) VALUES 
+("1", "Enzo", "Repositorio"), 
+("2", "Eduardo", "Operador_Caixa"), 
+("3", "Kauan", "CEO"), 
+("4", "Gabriel", "Empacotador"), 
+("5", "Iago", "Fiscal de Loja"), 
+("6", "Pedro", "Gerente"); 
+
+INSERT INTO Produtos (id, nome_produto, quantidade, validade, fabricante, preco) VALUES 
+(1, 'Arroz', 55, '2026-10-24', 'fazendeiro', 24.99), 
+(2, 'Feijao', 40, '2026-12-31', 'fazendeiro', 17.99), 
+(3, 'Salgadinho', 25, '2027-05-23', 'fazendeiro', 4.00), 
+(4, 'Refri', 50, '2026-07-29', 'industria', 8.00), 
+(5, 'Cesta Basica', 80, '2027-02-28', 'mercado', 100.00), 
+(6, 'Cafe', 30, '2027-06-15', 'fazendeiro', 12.50), 
+(7, 'Acucar', 45, '2028-01-10', 'fazendeiro', 4.50), 
+(8, 'Oleo', 60, '2026-11-20', 'industria', 7.90), 
+(9, 'Macarrao', 35, '2027-08-05', 'industria', 5.50), 
+(10, 'Molho de Tomate', 40, '2027-09-18', 'industria', 3.20), 
+(11, 'Bolacha', 70, '2026-12-12', 'industria', 4.80), 
+(12, 'Leite', 90, '2026-09-30', 'fazendeiro', 4.50), 
+(13, 'Manteiga', 20, '2026-10-05', 'fazendeiro', 8.90), 
+(14, 'Detergente', 100, '2029-02-15', 'industria', 2.20), 
+(15, 'Sabao em Po', 40, '2029-04-12', 'industria', 11.50), 
+(16, 'Agua Sanitaria', 60, '2028-07-20', 'industria', 3.00), 
+(17, 'Esponja', 120, '2030-01-01', 'industria', 1.50), 
+(18, 'Papel Higienico', 50, '2030-05-10', 'industria', 14.90), 
+(19, 'Shampoo', 30, '2028-11-01', 'industria', 12.00), 
+(20, 'Desodorante', 25, '2028-12-05', 'industria', 9.50); 
+
+DELIMITER // 
+CREATE PROCEDURE sp_RegistraVenda ( 
+    IN p_ProdutoID INT, 
+    IN p_Quantidade INT 
+) 
+BEGIN 
+    DECLARE v_PrecoUnitario DECIMAL(10,2); 
+    DECLARE v_ValorTotal DECIMAL(10,2); 
+    
+    SELECT preco INTO v_PrecoUnitario FROM produtos WHERE id = p_ProdutoID; 
+    
+    SET v_ValorTotal = v_PrecoUnitario * p_Quantidade; 
+    
+    INSERT INTO vendas (produto_id, quantidade, valor_total) 
+    VALUES (p_ProdutoID, p_Quantidade, v_ValorTotal); 
+END // 
+DELIMITER ; 
+
+CALL sp_RegistraVenda(4, 10);
+
+DELIMITER //
+
+CREATE TRIGGER trg_AtualizaEstoque_AposVenda
+AFTER INSERT ON vendas
+FOR EACH ROW
+BEGIN
+    UPDATE Produtos 
+    SET quantidade = quantidade - NEW.quantidade
+    WHERE ID = NEW.produto_id;
+END //
+
+DELIMITER ;
+
+SELECT nome_produto, quantidade FROM Produtos WHERE id = 1;
+
+create index funcionario on funcionario (setor);
+
+select * from funcionario where;
